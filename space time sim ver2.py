@@ -260,7 +260,9 @@ while running:
         for j in range(MAX_TRAIL-1):
             x1,y1 = trails[i,j]
             x2,y2 = trails[i,j+1]
-            pygame.draw.line(screen,(brightness,brightness,255),(x1,y1),(x2,y2),1)
+            # Only draw if both points are valid (non-zero)
+            if x1 != 0 and y1 != 0 and x2 != 0 and y2 != 0:
+                pygame.draw.line(screen,(brightness,brightness,255),(int(x1),int(y1)),(int(x2),int(y2)),1)
         pygame.draw.circle(screen,(255,255,255),(int(stars[i,0]),int(stars[i,1])),2+layer)
         # Highlight selected star
         if selected_star == i:
