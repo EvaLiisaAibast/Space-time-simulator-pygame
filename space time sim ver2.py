@@ -272,6 +272,20 @@ def generate_solar_system(center_x, center_y, num_planets):
     return np.array(bodies, dtype=np.float32)
 
 # -----------------------------
+# MODE STATE (must be defined before initialization)
+# -----------------------------
+integrator_mode = 'verlet'  # 'verlet' or 'rk4'
+barnes_hut_mode = False  # Enable Barnes-Hut for large N
+barnes_hut_theta = 0.5  # Opening angle parameter
+star_gravity_mode = False  # Enable star-star gravity (true N-body, O(N^2))
+adaptive_timestep_mode = False  # Enable adaptive timesteps for close encounters
+adaptive_timestep_min = 0.0001  # Minimum timestep
+adaptive_timestep_max = 0.01  # Maximum timestep
+adaptive_timestep_target_accel = 1.0  # Target acceleration for timestep scaling
+collision_mode = False  # Enable collision detection and merging
+collision_distance = 5.0  # Distance threshold for collision
+
+# -----------------------------
 # INITIALIZATION
 # -----------------------------
 
@@ -322,16 +336,6 @@ show_help = True
 solar_system_mode = False
 original_stars = None
 original_masses = None
-integrator_mode = 'verlet'  # 'verlet' or 'rk4'
-barnes_hut_mode = False  # Enable Barnes-Hut for large N
-barnes_hut_theta = 0.5  # Opening angle parameter
-star_gravity_mode = False  # Enable star-star gravity (true N-body, O(N^2))
-adaptive_timestep_mode = False  # Enable adaptive timesteps for close encounters
-adaptive_timestep_min = 0.0001  # Minimum timestep
-adaptive_timestep_max = 0.01  # Maximum timestep
-adaptive_timestep_target_accel = 1.0  # Target acceleration for timestep scaling
-collision_mode = False  # Enable collision detection and merging
-collision_distance = 5.0  # Distance threshold for collision
 
 def step_simulation(stars, masses, dt, integrator='verlet', use_barnes_hut=False, theta=0.5, include_star_gravity=False):
     """Perform one integration step with specified integrator
@@ -844,7 +848,7 @@ while running:
         elif event.type == pygame.KEYDOWN:
             if event.key == pygame.K_h:
                 show_help = not show_help
-            elif event.key == pygame.K_c:
+            elif event.key == pygame.K_x:
                 measurement_pos = None
                 measurement_data = None
                 selected_star = None
@@ -1070,8 +1074,8 @@ while running:
     
     # Show conservation monitoring
     if initial_energy is not None:
-        current_energy = compute_total_energy(stars, masses)
-        current_momentum = compute_momentum(stars)
+        current_energy = compute_total_energy(stars, masses, star_gravity_mode)
+        current_momentum = compute_momentum(stars, masses)
         current_angular = compute_angular_momentum(stars, masses)
         
         energy_drift = abs(current_energy - initial_energy) / abs(initial_energy) * 100 if initial_energy != 0 else 0
